@@ -13,6 +13,11 @@ public class PongGame extends JPanel implements MouseMotionListener {
     private int playerScore;
     private int aiScore;
     private Ball ball;
+    //new private variables
+    private Paddle playerPaddle;
+    private Wall wall;
+    private Speedup green;
+    private SlowDown yellow;
     // step 1 add any other private variables you may need to play the game.
 
     public PongGame() {
@@ -29,7 +34,10 @@ public class PongGame extends JPanel implements MouseMotionListener {
         ball = new Ball(200, 200, 10, 3, Color.RED, 10);
 
         //create any other objects necessary to play the game.
-
+         playerPaddle = new Paddle(30, 240, 50, 9, Color.WHITE);
+         wall = new Wall (320, 175, 100, 9, Color.BLUE);
+         green = new Speedup(320, 25, 130, 30);
+         yellow = new SlowDown (320, 320, 105, 30);
     }
 
     // precondition: None
@@ -44,7 +52,7 @@ public class PongGame extends JPanel implements MouseMotionListener {
         return aiScore;
     }
 
-    //precondition: All visual components are initialized, non-null, objects 
+    //precondition: All visual components are initialized, non-null, objects
     //postcondition: A frame of the game is drawn onto the screen.
     public void paintComponent(Graphics g) {
 
@@ -55,7 +63,10 @@ public class PongGame extends JPanel implements MouseMotionListener {
         g.drawString("The Score is User:" + playerScore + " vs Ai:" + aiScore, 240, 20);
         ball.draw(g);
         aiPaddle.draw(g);
-        
+        playerPaddle.draw(g);
+        wall.draw(g);
+        green.draw(g);
+        yellow.draw(g);
         //call the "draw" function of any visual component you'd like to show up on the screen.
 
     }
@@ -65,15 +76,26 @@ public class PongGame extends JPanel implements MouseMotionListener {
     // postcondition: one frame of the game is "played"
     public void gameLogic() {
         //add commands here to make the game play propperly
-        
+        ball.moveBall();
         aiPaddle.moveY(ball.getY());
-
-        if (aiPaddle.isTouching(ball)) {
-           ball.reverseX();
-        }
- 
+        playerPaddle.moveY(userMouseY);
         pointScored();
 
+        if (ball.getY() <= 0 || ball.getY() >= 460){
+            ball.reverseY();
+        }
+       
+        if(aiPaddle.isTouching(ball) || playerPaddle.isTouching(ball) || wall.isTouching(ball)){
+            ball.reverseX();
+        }
+        if (green.isTouching(ball) && ball.getChangeX()<8){
+            ball.setChangeX((ball.getChangeX()* 1.15));
+
+        }
+        if (yellow.isTouching(ball) && ball.getChangeX()>5){
+            ball.setChangeX((ball.getChangeX()* 0.85));
+
+        }
     }
 
     // precondition: ball is a non-null object that exists in the world
@@ -83,7 +105,19 @@ public class PongGame extends JPanel implements MouseMotionListener {
     // pixels) and the ai scores
     // if the ball goes off the left edge (0)
     public void pointScored() {
-
+        if (ball.getX()<= 0){
+            ball.setX(320);
+            ball.sety(240);
+            ball.setChangeX(10); // reset ball speed
+            aiScore++;
+           
+        }
+        if (ball.getX()>= 640){
+            ball.setX(320);
+            ball.sety(240);
+            ball.setChangeX(10); // reset ball speed
+            playerScore++;
+        }
     }
 
     // you do not need to edit the below methods, but please do not remove them as
